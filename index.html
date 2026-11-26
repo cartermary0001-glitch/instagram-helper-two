@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Assistant 2</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f0f7;
+  color: #222;
+  padding: 20px;
+  text-align: center;
+}
+.container {
+  max-width: 420px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+}
+h2 { color: #c13584; }
+input {
+  width: 90%;
+  padding: 13px;
+  margin: 9px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  width: 95%;
+  padding: 13px;
+  margin: 7px 0;
+  border: none;
+  border-radius: 8px;
+  background: #c13584;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+.result {
+  overflow-wrap: anywhere;
+  padding: 10px;
+  background: #f1f1f1;
+  border-radius: 8px;
+  min-height: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Instagram Assistant 2</h2>
+<p>Your Instagram helper tools</p>
+
+<h3>Username Generator</h3>
+<input id="name" placeholder="Enter a name">
+<button id="generateUser">Generate Username</button>
+<div class="result" id="username">Your username will appear here</div>
+<button id="copyUser">Copy Username</button>
+
+<h3>Password Generator</h3>
+<button id="generatePass">Generate Password</button>
+<div class="result" id="password">Your password will appear here</div>
+<button id="copyPass">Copy Password</button>
+
+<h3>Instagram</h3>
+<button id="openInstagram">Open Instagram</button>
+<button id="createAccount">Create Instagram Account</button>
+
+<p id="message" aria-live="polite"></p>
+</div>
+
+<script>
+const telegram = window.Telegram?.WebApp;
+if (telegram) {
+  telegram.ready();
+  telegram.expand();
+}
+
+function randomNumber() {
+  return Math.floor(1000 + Math.random() * 9000);
+}
+
+document.getElementById("generateUser").addEventListener("click", () => {
+  const name = document.getElementById("name").value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+  if (!name) {
+    document.getElementById("message").textContent = "Enter a name first.";
+    return;
+  }
+
+  document.getElementById("username").textContent =
+    name + randomNumber();
+
+  document.getElementById("message").textContent = "";
+});
+
+document.getElementById("generatePass").addEventListener("click", () => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+  const values = new Uint32Array(16);
+  crypto.getRandomValues(values);
+
+  let result = "";
+  for (let i = 0; i < values.length; i++) {
+    result += chars[values[i] % chars.length];
+  }
+
+  document.getElementById("password").textContent = result;
+});
+
+async function copyText(id) {
+  const value = document.getElementById(id).textContent;
+
+  if (value.includes("will appear")) {
+    document.getElementById("message").textContent =
+      "Generate something first.";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(value);
+    document.getElementById("message").textContent = "Copied!";
+  } catch (error) {
+    document.getElementById("message").textContent =
+      "Copy not available here. Please select and copy the text.";
+  }
+}
+
+document.getElementById("copyUser").addEventListener("click", () => {
+  copyText("username");
+});
+
+document.getElementById("copyPass").addEventListener("click", () => {
+  copyText("password");
+});
+
+function openPage(url) {
+  if (telegram) {
+    telegram.openLink(url);
+  } else {
+    window.open(url, "_blank");
+  }
+}
+
+document.getElementById("openInstagram").addEventListener("click", () => {
+  openPage("https://www.instagram.com/");
+});
+
+document.getElementById("createAccount").addEventListener("click", () => {
+  openPage("https://www.instagram.com/accounts/emailsignup/");
+});
+</script>
+
+</body>
+  </html>
